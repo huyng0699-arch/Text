@@ -352,6 +352,13 @@ body[data-time="evening"] .owl-eyes-open,body[data-time="evening"] .owl-night-st
 @media(max-width:355px){.shell{width:calc(100% - 20px)}.wordmark>span:last-child{max-width:107px}.step>span:last-child{display:none}.step-dot{width:25px;height:25px}.volume-control input{width:47px}.music-title{font-size:11px}}
 @media(prefers-reduced-motion:reduce){.owl-body,.owl-head,.owl-eyes-open,.owl-zzz,.sky-cloud,.sky-stars i,.music-cover{animation:none!important}.sky-orb{transition:none!important}}
 
+
+/* Stable touch targets: only the drawing sways, never the button hitbox. */
+.flower{animation:none;rotate:none;touch-action:manipulation}
+.flower>svg{transform-origin:50% 100%;animation:sway 4.3s ease-in-out infinite;animation-delay:var(--delay);pointer-events:none}
+body[data-theme="night"] .btn:not(.ghost),body[data-theme="night"] .music-play,body[data-theme="night"] .step.active .step-dot,body[data-theme="night"] .step.past .step-dot,body[data-theme="night"] .tab[aria-selected="true"],body[data-theme="night"] .time-option[aria-pressed="true"] .time-check{color:#202a32}
+@media(prefers-reduced-motion:reduce){.flower>svg{animation:none!important}}
+
 </style>
 </head>
 <body data-theme="paper" data-time="evening">

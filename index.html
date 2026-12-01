@@ -406,8 +406,8 @@ body[data-theme="night"] .btn:not(.ghost),body[data-theme="night"] .music-play,b
 <div class="owl-menu" id="owlMenu" hidden>
 <div class="owl-menu-title">Một ngày cùng cú nhỏ</div><p class="owl-menu-desc">Chọn ánh sáng và xem cú thay đổi trạng thái. Bảng màu của thư vẫn được giữ nguyên.</p>
 <div class="time-options">
-<button class="time-option" data-time-choice="morning" aria-pressed="false"><span class="time-option-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M19 5l-2 2M7 17l-2 2"/></svg></span><span class="time-option-copy"><strong>Sáng</strong><small>Cú ngủ sau một đêm thức</small></span><span class="time-check" aria-hidden="true">✓</span></button>
-<button class="time-option" data-time-choice="afternoon" aria-pressed="false"><span class="time-option-icon"><svg viewBox="0 0 24 24"><path d="M3 17h18M6 17a6 6 0 0 1 12 0M12 4v3M5 9l2 2m12-2-2 2M3 21h18"/></svg></span><span class="time-option-copy"><strong>Chiều</strong><small>Cú ngái ngủ, thức dần</small></span><span class="time-check" aria-hidden="true">✓</span></button>
+<button class="time-option" data-time-choice="morning" aria-pressed="false"><span class="time-option-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M19 5l-2 2M7 17l-2 2"/></svg></span><span class="time-option-copy"><strong>Sáng</strong><small>Cú nghỉ ngơi sau một đêm hoạt động</small></span><span class="time-check" aria-hidden="true">✓</span></button>
+<button class="time-option" data-time-choice="afternoon" aria-pressed="false"><span class="time-option-icon"><svg viewBox="0 0 24 24"><path d="M3 17h18M6 17a6 6 0 0 1 12 0M12 4v3M5 9l2 2m12-2-2 2M3 21h18"/></svg></span><span class="time-option-copy"><strong>Ráng chiều</strong><small>Cú thức dần khi trời dịu</small></span><span class="time-check" aria-hidden="true">✓</span></button>
 <button class="time-option" data-time-choice="evening" aria-pressed="false"><span class="time-option-icon"><svg viewBox="0 0 24 24"><path d="M20 15a8 8 0 0 1-11-11 8.5 8.5 0 1 0 11 11ZM18 3v5m-2.5-2.5h5"/></svg></span><span class="time-option-copy"><strong>Tối</strong><small>Cú tỉnh táo, bắt đầu hoạt động</small></span><span class="time-check" aria-hidden="true">✓</span></button>
 </div><button class="owl-auto" id="owlAuto">Theo giờ thiết bị</button>
 </div></div>
@@ -645,8 +645,8 @@ document.addEventListener('click',unlockOnGesture,{passive:true});
 setInterval(()=>{if(source&&audio&&musicBuffer){const p=((audio.currentTime-sourceAt)%musicBuffer.duration)/musicBuffer.duration;$('musicProgress').style.width=(Math.max(0,p)*100).toFixed(2)+'%'}},300);
 // Compose a built-in, original recording locally; no external music or trackers.
 if(document.readyState==='complete')requestMusic();else window.addEventListener('load',requestMusic,{once:true});
-const timeModes={morning:{label:'Sáng',mood:'Đang ngủ'},afternoon:{label:'Chiều',mood:'Ngái ngủ · Thức dần'},evening:{label:'Tối',mood:'Tỉnh táo'}};
-function localTimeMode(){const h=new Date().getHours();return h>=6&&h<12?'morning':h>=12&&h<18?'afternoon':'evening'}
+const timeModes={morning:{label:'Sáng',mood:'Ngái ngủ'},afternoon:{label:'Ráng chiều',mood:'Thức dần'},evening:{label:'Tối',mood:'Tỉnh táo'}};
+function localTimeMode(){const h=new Date().getHours();return h>=5&&h<16?'morning':h>=16&&h<19?'afternoon':'evening'}
 function setTimeMode(mode){if(!timeModes[mode])return;document.body.dataset.time=mode;$('owlLabel').textContent=timeModes[mode].label;$('owlMood').textContent=timeModes[mode].mood;$('owlTrigger').setAttribute('aria-label','Cú nhỏ: '+timeModes[mode].label+', '+timeModes[mode].mood+'. Chọn thời gian');document.querySelectorAll('[data-time-choice]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.timeChoice===mode)))}
 function setOwlMenu(open){$('owlMenu').hidden=!open;$('owlTrigger').setAttribute('aria-expanded',String(open))}
 $('owlTrigger').addEventListener('click',()=>{const open=$('owlMenu').hidden;setOwlMenu(open);if(open)chime(2)});

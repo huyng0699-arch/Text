@@ -79,8 +79,22 @@ jobs:
               await page.waitForFunction(()=>document.querySelector('#sound').getAttribute('aria-pressed')==='false');
               await page.locator('#sound').click();
               await page.waitForFunction(()=>document.querySelector('#sound').getAttribute('aria-pressed')==='true');
-              await page.locator('#musicVolume').fill('25');
-              assert.equal(await page.locator('#musicVolume').inputValue(),'25');
+              assert.equal(await page.locator('.music-bar').count(),0);
+              assert.equal(await page.locator('nav.progress-wrap').count(),0);
+              assert.equal(await page.locator('#envelope text').count(),0);
+              assert.equal(await page.locator('#sound').count(),1);
+              const cdp=await page.context().newCDPSession(page);
+              const swipe=async(from,to)=>{
+                const y=350;
+                await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:from,y}]});
+                for(let j=1;j<=5;j++)await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:from+(to-from)*j/5,y}]});
+                await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+              };
+              await swipe(330,60);
+              await page.locator('#scene1').waitFor({state:'visible'});
+              await swipe(60,330);
+              await page.locator('#scene0').waitFor({state:'visible'});
+              await page.waitForTimeout(400);
               const themes=['paper','morning','dusk','night'];
               for(let t=0;t<4;t++){
                 assert.equal(await page.locator('body').getAttribute('data-theme'),themes[t]);
@@ -130,7 +144,7 @@ jobs:
               await desktop.screenshot({path:'/tmp/letter-cover-desktop.png',fullPage:true});
               await desktop.close();
               assert.deepEqual(errors,[],'uncaught browser errors');
-              console.log('PASS: all 12 theme/time combinations; owl moods; audio playback and volume; five scenes; flower reset; 320/390/1440px responsive layouts.');
+              console.log('PASS: all 12 theme/time combinations; owl moods; audio playback; real touch swipes in both directions; icon-only controls; five scenes; flower reset; 320/390/1440px responsive layouts.');
             }finally{await browser.close()}
           })().catch(e=>{console.error(e);process.exit(1)});
           JS

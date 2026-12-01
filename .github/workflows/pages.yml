@@ -52,6 +52,95 @@ jobs:
           Path("/tmp/site.js").write_text("\n".join(parser.parts), encoding="utf-8")
           PY
           node --check /tmp/site.js
+      - name: Test mobile, owl, themes and music in Chrome
+        timeout-minutes: 4
+        run: |
+          npm install --prefix /tmp/letter-qa playwright@1.56.1 --no-audit --no-fund
+          cat > /tmp/letter-qa/check.cjs <<'JS'
+          const {chromium} = require('playwright');
+          const assert = require('node:assert/strict');
+          const {pathToFileURL} = require('node:url');
+          const path = require('node:path');
+          (async()=>{
+            const browser=await chromium.launch({headless:true,channel:'chrome',args:['--no-sandbox']});
+            try{
+              const errors=[];
+              const url=pathToFileURL(path.resolve('index.html')).href;
+              const page=await browser.newPage({viewport:{width:390,height:844},deviceScaleFactor:2,isMobile:true,hasTouch:true});
+              page.on('pageerror',e=>errors.push(e.message));
+              await page.goto(url);
+              await page.locator('#owlTrigger').click();
+              assert.equal(await page.locator('#owlMenu').isVisible(),true);
+              await page.locator('[data-time-choice="morning"]').click();
+              assert.equal(await page.locator('body').getAttribute('data-time'),'morning');
+              assert.equal(await page.locator('.owl-eyes-closed').evaluate(e=>getComputedStyle(e).display),'inline');
+              await page.waitForFunction(()=>document.querySelector('#sound').getAttribute('aria-pressed')==='true',null,{timeout:30000});
+              await page.locator('#sound').click();
+              await page.waitForFunction(()=>document.querySelector('#sound').getAttribute('aria-pressed')==='false');
+              await page.locator('#sound').click();
+              await page.waitForFunction(()=>document.querySelector('#sound').getAttribute('aria-pressed')==='true');
+              await page.locator('#musicVolume').fill('25');
+              assert.equal(await page.locator('#musicVolume').inputValue(),'25');
+              const themes=['paper','morning','dusk','night'];
+              for(let t=0;t<4;t++){
+                assert.equal(await page.locator('body').getAttribute('data-theme'),themes[t]);
+                for(const phase of ['morning','afternoon','evening']){
+                  await page.locator('#owlTrigger').click();
+                  await page.locator('[data-time-choice="'+phase+'"]').click();
+                  assert.equal(await page.locator('body').getAttribute('data-time'),phase);
+                  assert.equal(await page.locator('body').getAttribute('data-theme'),themes[t]);
+                  const eye={morning:'.owl-eyes-closed',afternoon:'.owl-eyes-half',evening:'.owl-eyes-open'}[phase];
+                  assert.equal(await page.locator(eye).evaluate(e=>getComputedStyle(e).display),'inline');
+                }
+                await page.locator('#theme').click();
+              }
+              const fit=async(p)=>assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'horizontal overflow');
+              await fit(page);
+              await page.screenshot({path:'/tmp/letter-cover-mobile.png',fullPage:true});
+              await page.locator('#openLetter').click();
+              await page.locator('#scene1').waitFor({state:'visible'});
+              await fit(page);
+              await page.screenshot({path:'/tmp/letter-message-mobile.png',fullPage:true});
+              await page.locator('#scene1 [data-go="2"]').click();
+              await page.locator('[data-tab="2"]').click();
+              assert.equal(await page.locator('#reflectionTitle').textContent(),'Anh sẽ làm');
+              await fit(page);
+              await page.locator('#scene2 [data-go="3"]').click();
+              assert.equal(await page.locator('.flower').count(),6);
+              for(let i=0;i<6;i++)await page.locator('.flower').nth(i).click();
+              assert.equal(await page.locator('#gardenFinish').isVisible(),true);
+              await fit(page);
+              await page.screenshot({path:'/tmp/letter-garden-mobile.png',fullPage:true});
+              await page.locator('#resetFlowers').click();
+              assert.equal(await page.locator('#gardenFinish').isVisible(),false);
+              await page.locator('#scene3 [data-go="4"]').click();
+              await fit(page);
+              await page.locator('#closeLetter').click();
+              await page.locator('#scene0').waitFor({state:'visible'});
+              await page.setViewportSize({width:320,height:640});
+              await fit(page);
+              await page.locator('#owlTrigger').click();
+              await fit(page);
+              await page.locator('[data-time-choice="afternoon"]').click();
+              await page.close();
+              const desktop=await browser.newPage({viewport:{width:1440,height:900}});
+              desktop.on('pageerror',e=>errors.push(e.message));
+              await desktop.goto(url);
+              await fit(desktop);
+              await desktop.screenshot({path:'/tmp/letter-cover-desktop.png',fullPage:true});
+              await desktop.close();
+              assert.deepEqual(errors,[],'uncaught browser errors');
+              console.log('PASS: all 12 theme/time combinations; owl moods; audio playback and volume; five scenes; flower reset; 320/390/1440px responsive layouts.');
+            }finally{await browser.close()}
+          })().catch(e=>{console.error(e);process.exit(1)});
+          JS
+          node /tmp/letter-qa/check.cjs
+      - name: Keep visual QA screenshots
+        uses: actions/upload-artifact@v4
+        with:
+          name: mobile-and-desktop-visual-qa
+          path: /tmp/letter-*.png
+          if-no-files-found: error
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
         with:
